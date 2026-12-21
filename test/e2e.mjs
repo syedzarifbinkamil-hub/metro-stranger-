@@ -1,4 +1,6 @@
-// End-to-end test against a running dev server (npm start):  node test/e2e.mjs
+// End-to-end test against a running LOCAL dev server (npm start):  node test/e2e.mjs
+// Only runs against localhost. Its staff accounts get random passwords each run and are
+// disabled again when the test ends, so it never leaves working admin logins behind.
 // Two anonymous students chat, one harasses and is reported; admins review, ban (account + device),
 // ban an IP, catch a ban-evasion attempt, and refer the case with an evidence package.
 import WebSocket from "ws";
@@ -7,13 +9,23 @@ import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 
 const BASE = process.env.BASE || "http://localhost:3000";
+if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(BASE).hostname)) {
+  console.error("Refusing to run: this test creates staff accounts and must only run against a local dev server.");
+  process.exit(1);
+}
 let passed = 0;
 const ok = (cond, label) => { assert.ok(cond, label); passed++; console.log("  ✓ " + label); };
 const rnd = () => crypto.randomBytes(16).toString("hex");
 
-// Staff accounts (created directly in the database, like `npm run create-staff`).
-for (const [u, role] of [["test-admin1", "admin"], ["test-admin2", "admin"], ["test-mod", "moderator"]]) {
-  execFileSync(process.execPath, ["src/create-staff.js", u, role], { env: { ...process.env, STAFF_PASSWORD: "test-pass-" + u } });
+// Staff accounts (created directly in the database, like `npm run create-staff`), with a
+// random password per run, and disabled again however the test ends.
+const STAFF = [["test-admin1", "admin"], ["test-admin2", "admin"], ["test-mod", "moderator"]];
+const staffPass = Object.fromEntries(STAFF.map(([u]) => [u, crypto.randomBytes(18).toString("base64url")]));
+const disableStaff = () => { for (const [u] of STAFF) try { execFileSync(process.execPath, ["src/create-staff.js", u, "--disable"], { stdio: "ignore" }); } catch { /* ignore */ } };
+process.on("exit", disableStaff);
+process.on("SIGINT", () => process.exit(130));
+for (const [u, role] of STAFF) {
+  execFileSync(process.execPath, ["src/create-staff.js", u, role], { env: { ...process.env, STAFF_PASSWORD: staffPass[u], STAFF_QUIET: "1" } });
 }
 
 const post = (cookie, path, body) => fetch(BASE + path, { method: "POST", headers: { cookie: cookie || "", "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
@@ -24,7 +36,7 @@ async function start(device = rnd(), fp = rnd()) {
   return { ...j, cookie: (r.headers.get("set-cookie") || "").split(";")[0], device, fp };
 }
 async function staff(username) {
-  const r = await post("", "/api/staff/login", { username, password: "test-pass-" + username });
+  const r = await post("", "/api/staff/login", { username, password: staffPass[username] });
   assert.ok(r.ok, "staff login " + username);
   return r.headers.get("set-cookie").split(";")[0];
 }

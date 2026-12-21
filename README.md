@@ -22,7 +22,8 @@ npm start                   # http://localhost:3000
 - Admin panel: `http://localhost:3000/admin`
 - Reset a staff password: run `npm run create-staff -- yourname admin` again
 - Add a moderator: `npm run create-staff -- theirname moderator`
-- End-to-end test (with the server running): `node test/e2e.mjs`
+- Remove a staff member's access: `npm run create-staff -- theirname --disable`
+- End-to-end test (with a local dev server running): `node test/e2e.mjs`. It only runs against localhost, and its test staff accounts are disabled when it finishes
 
 To be two students at once in one browser, open the second one at `http://127.0.0.1:3000`: it has
 its own cookies.

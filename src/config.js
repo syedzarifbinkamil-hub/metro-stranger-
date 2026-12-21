@@ -18,7 +18,8 @@ if (fs.existsSync(envFile)) {
 
 // The key that encrypts stored messages. Generated once for development and kept in data/secret.key.
 // In production set MESSAGE_KEY (64 hex characters) and keep it out of the code repository.
-const dataDir = path.join(root, "data");
+// DATA_DIR moves the database, key and word lists elsewhere (e.g. a throwaway folder for tests).
+const dataDir = path.resolve(root, process.env.DATA_DIR || "data");
 fs.mkdirSync(dataDir, { recursive: true });
 let key = process.env.MESSAGE_KEY;
 if (!key) {

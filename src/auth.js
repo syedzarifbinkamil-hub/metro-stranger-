@@ -103,6 +103,16 @@ export function hashPassword(pw) {
   const salt = crypto.randomBytes(16);
   return "scrypt$" + salt.toString("base64") + "$" + crypto.scryptSync(pw, salt, 64).toString("base64");
 }
+// Remove a staff member's access: no password (can't sign in) and every session ended.
+// The account row stays, because chats, actions and the access log refer to it.
+export function disableStaff(username) {
+  const u = db.prepare("SELECT internal_id FROM users WHERE username = ?").get(String(username).trim().toLowerCase());
+  if (!u) return false;
+  db.prepare("UPDATE users SET password_hash = NULL WHERE internal_id = ?").run(u.internal_id);
+  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(u.internal_id);
+  return true;
+}
+
 function checkPassword(pw, stored) {
   const [kind, salt, hash] = String(stored || "").split("$");
   if (kind !== "scrypt") return false;
