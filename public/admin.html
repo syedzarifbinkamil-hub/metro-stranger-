@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<header class="top">
+  <strong id="app-name">Admin</strong>
+  <nav id="tabs">
+    <button data-tab="live" class="on">Live <span class="badge" id="b-live"></span></button>
+    <button data-tab="flags">Flagged <span class="badge warn" id="b-flags"></span></button>
+    <button data-tab="reports">Reports <span class="badge warn" id="b-reports"></span></button>
+    <button data-tab="search">Search</button>
+    <button data-tab="history">All chats</button>
+    <button data-tab="users">Users</button>
+    <button data-tab="ipbans" class="admin-only">IP bans</button>
+    <button data-tab="referrals" class="admin-only">Referrals <span class="badge" id="b-ref"></span></button>
+    <button data-tab="log" class="admin-only">Access log</button>
+  </nav>
+  <span class="me" id="me"></span><button class="logout" id="logout">Sign out</button>
+</header>
+
+<div class="layout">
+  <main id="list"></main>
+  <aside id="detail"><p class="muted">Select a chat, report or user to see it here.</p></aside>
+</div>
+
+<div id="denied" hidden class="center">
+  <form id="login" class="login">
+    <h2>Staff sign-in</h2>
+    <input name="username" placeholder="Username" autocomplete="username" required>
+    <input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn blue">Sign in</button>
+    <p class="err" id="login-err"></p>
+    <p class="muted small">Staff accounts are created on the server with <code>npm run create-staff</code>.</p>
+  </form>
+</div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

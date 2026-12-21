@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a68">
+<title>Campus Chat</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Welcome: rules, then an anonymous account is created -->
+  <section class="screen" id="s-welcome" hidden>
+    <div class="card">
+      <h1 class="brand" data-app-name>Campus Chat</h1>
+      <p class="lead">Talk to a random student. No signup: you get an anonymous account automatically.</p>
+      <form id="f-start">
+        <div class="rules">
+          <h3>Rules and privacy</h3>
+          <ul>
+            <li>Nobody you chat with can see who you are.</li>
+            <li><strong>All chats are stored and monitored by the admin team</strong> to keep the platform safe. Messages are kept for <span id="ret-days">90</span> days, longer if a chat is reported.</li>
+            <li><strong>Your IP address and device information are recorded</strong> with your messages.</li>
+            <li>Sexual harassment, threats, hate speech, explicit content or bullying lead to a <strong>permanent ban</strong> of your account, device and network, and the evidence (messages, IP addresses, times) can be <strong>given to the university authority</strong>.</li>
+            <li>Never share your phone number, social media or location with strangers.</li>
+          </ul>
+          <label class="check"><input type="checkbox" id="p-terms" required> I have read and accept these rules.</label>
+        </div>
+        <button class="primary" type="submit">Continue</button>
+        <p class="err" id="start-err" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Home -->
+  <section class="screen" id="s-home" hidden>
+    <div class="card">
+      <div class="row-between"><h1 class="brand" data-app-name>Campus Chat</h1><span class="online"><i></i><span id="online">–</span> online</span></div>
+      <p class="lead">Meet a random student. You'll appear as "Stranger" and so will they.</p>
+      <h3>Interests <span class="hint">(optional, pick up to 6: you'll be matched with people who share them)</span></h3>
+      <div class="chips" id="interests"></div>
+      <button class="primary big" id="btn-start">Start chatting</button>
+      <p class="hint small">Chats are monitored by the admin team. Be respectful. <a href="#" id="show-rules">Rules</a></p>
+      <div class="foot"><a href="/admin" id="admin-link" class="small" hidden>Admin panel</a></div>
+    </div>
+  </section>
+
+  <!-- Chat -->
+  <section class="screen chat" id="s-chat" hidden>
+    <header class="chat-top">
+      <div><strong>Stranger</strong> <span class="status" id="status">Looking for someone…</span></div>
+      <div class="chat-actions">
+        <button id="btn-report" class="ghost danger" title="Report">Report</button>
+        <button id="btn-block" class="ghost" title="Block">Block</button>
+      </div>
+    </header>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <div class="typing" id="typing" hidden>Stranger is typing…</div>
+    <form class="composer" id="f-send">
+      <button type="button" id="btn-next" class="next">Esc</button>
+      <textarea id="input" rows="1" maxlength="1000" placeholder="Type a message…" autocomplete="off" disabled></textarea>
+      <button type="submit" class="send" id="btn-send" disabled>Send</button>
+    </form>
+  </section>
+
+  <!-- Stopped (banned, suspended, other tab) -->
+  <section class="screen" id="s-stopped" hidden>
+    <div class="card center">
+      <h2 id="stop-title">Account restricted</h2>
+      <p id="stop-msg"></p>
+      <p class="hint">If you believe this is a mistake, contact the admin team.</p>
+      <button class="primary" id="btn-retry" hidden>Use this tab</button>
+    </div>
+  </section>
+</div>
+
+<!-- Report dialog -->
+<dialog id="d-report">
+  <form method="dialog" id="f-report">
+    <h3>Report this chat</h3>
+    <p class="hint">The admin team will review the full conversation. The chat ends and you won't be matched with this person again.</p>
+    <div id="reasons"></div>
+    <label for="r-note">What happened? (optional)</label>
+    <textarea id="r-note" rows="3" maxlength="1000"></textarea>
+    <div class="row-end"><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary danger-bg" id="r-send">Send report</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-rules">
+  <form method="dialog">
+    <h3>Rules and privacy</h3>
+    <ul>
+      <li>All chats are stored and monitored by the admin team, together with your IP address and device information.</li>
+      <li>Sexual harassment, threats, hate, explicit content and bullying lead to a permanent ban, and the evidence can be given to the university authority.</li>
+      <li>Never share your phone number, social media or location with strangers.</li>
+      <li>If someone makes you uncomfortable, tap <strong>Report</strong>.</li>
+    </ul>
+    <div class="row-end"><button class="primary">OK</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
